@@ -728,7 +728,9 @@ def test_workspace_openapi_exposes_messenger_and_rest_events():
     assert request_encryption["properties"]["algorithm"]["enum"] == [
         "HPKE-v1-BASE-X25519-HKDF-SHA256-AES-256-GCM",
     ]
-    assert "public_key" in request_encryption["properties"]
+    request_key = request_encryption["properties"]["public_key"]
+    assert (request_key["minLength"], request_key["maxLength"]) == (43, 44)
+    assert request_key["pattern"] == r"^[A-Za-z0-9_-]{43}=?$"
     for status in (200, 201):
         response_schema = push_device_put["responses"][status]["content"][
             "application/json"
@@ -740,7 +742,8 @@ def test_workspace_openapi_exposes_messenger_and_rest_events():
         response_encryption = response_schema["properties"]["encryption"]["oneOf"][0][
             "properties"
         ]
-        assert "public_key" in response_encryption
+        response_key = response_encryption["public_key"]
+        assert (response_key["minLength"], response_key["maxLength"]) == (43, 43)
     assert set(paths[push_device_path]["delete"]["responses"]) == {
         204,
         "default",

@@ -327,7 +327,20 @@ class StoreResourceController(ra_controllers.BaseResourceControllerPaginated):
             )
 
 
-PUSH_DEVICE_RESOURCE = ra_resources.ResourceByRAModel(
+class PushDeviceResource(ra_resources.ResourceByRAModel):
+    def generate_schema_object(
+        self, method: str, openapi_version: str
+    ) -> dict[str, typing.Any]:
+        schema = super().generate_schema_object(method, openapi_version)
+        if method == ra_constants.UPDATE:
+            encryption = schema["properties"]["encryption"]["oneOf"][0]
+            encryption["properties"]["public_key"].update(
+                maxLength=44, pattern=r"^[A-Za-z0-9_-]{43}=?$"
+            )
+        return schema
+
+
+PUSH_DEVICE_RESOURCE = PushDeviceResource(
     model_class=push_devices.PushDevice,
     convert_underscore=False,
     fields_permissions=ra_field_permissions.FieldsPermissions(

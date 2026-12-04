@@ -52,6 +52,36 @@ def test_apns_registration(workspace_api, transport, platform, token, status):
         assert workspace_api.delete(f"{PUSH_DEVICES}{device}").status_code == 204
 
 
+def test_apns_registration_normalizes_public_key_padding(workspace_api, db):
+    device = sys_uuid.uuid4()
+    public_key = _public_key(b"\xfb\xff" + bytes(range(30)))
+    payload = _payload(sys_uuid.uuid4(), public_key, "ab" * 32)
+    payload["transport"] = "apns_sandbox"
+    url = f"{PUSH_DEVICES}{device}"
+
+    for submitted_key, status in (
+        (public_key + "=", 201),
+        (public_key, 200),
+        (public_key + "=", 200),
+    ):
+        payload["encryption"]["public_key"] = submitted_key
+        response = workspace_api.put(url, json=payload)
+        assert response.status_code == status, response.text
+        assert response.json()["encryption"]["public_key"] == public_key
+
+    for invalid_key in (public_key + "==", public_key.replace("-", "+") + "="):
+        payload["encryption"]["public_key"] = invalid_key
+        response = workspace_api.put(url, json=payload)
+        assert response.status_code == 400, response.text
+
+    with db.cursor() as cursor:
+        cursor.execute(
+            "SELECT encryption->>'public_key' FROM m_workspace_push_devices WHERE uuid = %s",
+            (str(device),),
+        )
+        assert cursor.fetchone() == (public_key,)
+
+
 def test_push_device_put_rotate_and_delete_are_scoped(
     workspace_api,
     db,
