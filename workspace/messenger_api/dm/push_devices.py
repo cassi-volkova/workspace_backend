@@ -77,6 +77,11 @@ class PushDeviceHPKEEncryption(types_dynamic.AbstractKindModel):
 
 class PushDeviceEncryptionType(types_dynamic.KindModelSelectorType):
     def from_simple_type(self, value: typing.Any) -> typing.Any:
+        match value:
+            case {"kind": kind, "public_key": str(public_key)} if (
+                kind == HPKE_KIND and public_key.endswith("=")
+            ):
+                value = {**value, "public_key": public_key[:-1]}
         try:
             return super().from_simple_type(value)
         except types_dynamic.UnknownType as exc:

@@ -5,6 +5,10 @@ user, project and device through `PUT /api/workspace/v1/push_devices/{uuid}`.
 The private X25519 key never leaves the phone. Updating the same UUID rotates
 the token or key; deleting it unregisters the device.
 
+For `encryption.public_key`, send the 32 raw X25519 public key bytes as
+base64url. The request accepts 43 characters with an optional trailing `=`.
+Workspace stores and returns the canonical 43-character form.
+
 Topic counter changes create a minimal `WorkspaceTopicSignal` in the same
 transaction as the ordinary projection. The independent
 `workspace-push-handler` waits until counters and the WebSocket publication
