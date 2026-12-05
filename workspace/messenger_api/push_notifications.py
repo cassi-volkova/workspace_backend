@@ -159,5 +159,5 @@ def apns_payload(snapshot: str, priority: str) -> str:
     # The system can display the fallback without decrypting the preview.
     aps: dict[str, object] = {"content-available": 1}
     if priority == "high":
-        aps.update(alert={"loc-key": "WORKSPACE_PUSH_NEW_MESSAGE"}, sound="default")
+        aps.update(alert={"loc-key": "workspace_push_new_message"}, sound="default")
     return _compact_json({"aps": aps, "workspace": json.loads(snapshot)})
