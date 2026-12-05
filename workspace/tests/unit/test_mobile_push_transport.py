@@ -205,7 +205,7 @@ def test_apns_event_uses_own_token_for_submission_and_status(notification_http):
     assert json.loads(posted["event_params"]["payload"]) == {
         "aps": {
             "content-available": 1,
-            "alert": {"loc-key": "WORKSPACE_PUSH_NEW_MESSAGE"},
+            "alert": {"loc-key": "workspace_push_new_message"},
             "sound": "default",
         },
         "workspace": json.loads(snapshot),

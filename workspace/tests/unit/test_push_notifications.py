@@ -166,7 +166,7 @@ def test_apns_snapshot_fits_provider_limit_with_json_escaped_previews(priority):
     payload = json.loads(body)
     aps = {"content-available": 1}
     if priority == "high":
-        aps.update(alert={"loc-key": "WORKSPACE_PUSH_NEW_MESSAGE"}, sound="default")
+        aps.update(alert={"loc-key": "workspace_push_new_message"}, sound="default")
     assert payload["aps"] == aps
     assert payload["workspace"]["content"]["kind"] == "encrypted"
     assert len(body.encode()) <= 4096
